@@ -1,0 +1,29 @@
+# Maven build files
+target/
+
+# Environment files
+.env
+*.env
+
+# Application configuration
+src/main/resources/application.properties
+
+# Logs
+*.log
+
+# IDE files
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Compiled files
+*.class
+
+# Temporary files
+*.tmp

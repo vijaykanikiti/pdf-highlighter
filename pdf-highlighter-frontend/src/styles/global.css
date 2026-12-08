@@ -1,0 +1,124 @@
+
+/* Default Light Theme */
+
+:root,
+[data-theme="light"] {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-sidebar: #ffffff;
+
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+
+  --border-color: #e2e8f0;
+
+  --primary-color: #6366f1;
+  --primary-hover: #4f46e5;
+
+  --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* Dark Theme */
+
+[data-theme="dark"] {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-sidebar: #172033;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+
+  --border-color: #334155;
+
+  --primary-color: #818cf8;
+  --primary-hover: #6366f1;
+
+  --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Global Styles */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+input,
+textarea {
+  font-family: inherit;
+}
+
+.container-fluid {
+  padding: 20px;
+}
+
+
+
+
+
+/* Application Layout */
+
+.app-layout {
+  display: flex;
+  min-height: calc(100vh - 75px);
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+
+  padding: 30px;
+
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Responsive Layout */
+
+@media (max-width: 768px) {
+
+  .main-sidebar {
+    width: 70px;
+    min-width: 70px;
+    padding: 20px 10px;
+  }
+
+  .sidebar-link {
+    justify-content: center;
+    padding: 12px 5px;
+  }
+
+  .sidebar-link span,
+  .sidebar-heading,
+  .sidebar-upload span,
+  .sidebar-bottom span,
+  .sidebar-version {
+    display: none;
+  }
+
+  .sidebar-upload {
+    justify-content: center;
+  }
+
+  .main-content {
+    padding: 15px;
+  }
+}

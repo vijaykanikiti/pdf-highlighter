@@ -1,0 +1,133 @@
+.upload-page {
+  padding: 30px;
+  color: var(--text-primary);
+}
+
+.upload-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.upload-heading h1,
+.documents-heading h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.upload-heading p,
+.documents-heading p {
+  color: var(--text-secondary);
+}
+
+.view-documents-btn,
+.choose-file-btn,
+.upload-new-btn {
+  border: none;
+  background: var(--accent-color);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.upload-box {
+  background: var(--card-bg);
+  border: 2px dashed var(--border-color);
+  border-radius: 16px;
+  padding: 65px 20px;
+  text-align: center;
+  transition: 0.2s;
+}
+
+.upload-box.dragging {
+  border-color: var(--accent-color);
+  background: var(--hover-bg);
+}
+
+.upload-icon {
+  color: var(--accent-color);
+  margin-bottom: 20px;
+}
+
+.upload-box h2 {
+  margin-bottom: 10px;
+}
+
+.upload-box p {
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.upload-box small {
+  display: block;
+  margin-top: 20px;
+  color: var(--text-secondary);
+}
+
+.choose-file-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.upload-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.upload-message.success {
+  color: #16834b;
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.upload-message.error {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.upload-info {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 22px;
+  border-radius: 12px;
+  margin-top: 30px;
+}
+
+.upload-info > svg {
+  color: var(--accent-color);
+  flex-shrink: 0;
+}
+
+.upload-info h3 {
+  margin-bottom: 8px;
+}
+
+.upload-info p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .upload-page {
+    padding: 18px;
+  }
+
+  .upload-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .upload-box {
+    padding: 45px 15px;
+  }
+}
