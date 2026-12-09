@@ -337,7 +337,7 @@ function ForgotPassword() {
           </form>
         )}
 
-        {/* STEP 3: RESET PASSWORD */}
+        {/* STEP 3: RESET PASSWORDS */}
         {step === 3 && (
           <form onSubmit={handleResetPassword}>
             <label>New Password</label>

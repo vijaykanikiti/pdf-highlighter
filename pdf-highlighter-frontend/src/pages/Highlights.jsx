@@ -286,7 +286,7 @@ function Highlights() {
 
         </div>
 
-        {/* Error State */}
+        {/* Error States */}
         {error ? (
 
           <div className="highlights-empty highlights-error">
@@ -382,7 +382,7 @@ function Highlights() {
 
                     </div>
 
-                    {/* Highlighted Text */}
+                    {/* Highlighted TextS */}
                     <div
                       className="highlight-text-container"
                       style={{

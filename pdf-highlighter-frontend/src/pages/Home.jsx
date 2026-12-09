@@ -168,7 +168,7 @@ const Home = () => {
 
         </div>
 
-        {/* HERO PREVIEW */}
+        {/* HERO PREVIEWS */}
 
         <div className="hero-preview">
 
@@ -322,7 +322,7 @@ const Home = () => {
 
       </section>
 
-      {/* ABOUT SECTION */}
+      {/* About Section */}
 
       <section className="about-section" id="about">
 
@@ -446,7 +446,7 @@ const Home = () => {
 
     </div>
 
-    {/* Quick Links */}
+    {/* Quick Link */}
     <div className="footer-column">
 
       <h3>Quick Links</h3>

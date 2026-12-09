@@ -615,7 +615,7 @@ const Dashboard = () => {
 
       <section className="dashboard-content-grid">
 
-        {/* RECENT DOCUMENTS */}
+        {/* RECENT DOCUMENT */}
 
         <div className="dashboard-panel">
 
