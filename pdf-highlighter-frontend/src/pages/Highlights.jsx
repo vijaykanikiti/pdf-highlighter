@@ -23,45 +23,58 @@ import {
 import "../styles/highlights.css";
 
 function Highlights() {
+
+  // Store all highlights retrieved from the backend.
   const [highlights, setHighlights] = useState([]);
+
+  // Track whether the highlights are currently loading.
   const [loading, setLoading] = useState(true);
+
+  // Store error messages when an API request fails.
   const [error, setError] = useState("");
+
+  // Store the search keyword entered by the user.
   const [search, setSearch] = useState("");
 
+  // Used to navigate between application pages.
   const navigate = useNavigate();
 
-  // Load highlights from backend
+  // Fetch highlights belonging to all documents of the logged-in user.
   const loadHighlights = async () => {
     try {
       setLoading(true);
       setError("");
 
+      // Retrieve the currently logged-in user's session information.
       const currentUser = JSON.parse(
         localStorage.getItem("currentUser") || "null"
       );
 
+      // Stop loading if the user is not logged in.
       if (!currentUser?.id) {
         setHighlights([]);
         setError("Please login to view your highlights.");
         return;
       }
 
-      // Fetch user's documents
+      // Fetch all PDF documents uploaded by the current user.
       const documentsResponse = await fetch(
         `${API_BASE_URL}/documents/user/${currentUser.id}`
       );
 
+      // Handle unsuccessful document retrieval.
       if (!documentsResponse.ok) {
         throw new Error("Unable to load documents.");
       }
 
       const documents = await documentsResponse.json();
 
-      // Fetch highlights for all documents
+      // Fetch highlights for each document simultaneously.
       const highlightResults = await Promise.all(
         documents.map(async (document) => {
           const documentHighlights = await getHighlights(document.id);
 
+          // Attach the selected text and document name to each highlight.
           return documentHighlights.map((highlight) => ({
             ...highlight,
             text: highlight.selectedText,
@@ -74,9 +87,10 @@ function Highlights() {
         })
       );
 
+      // Combine the highlights from all documents into one array.
       const allHighlights = highlightResults.flat();
 
-      // Sort newest first when creation dates are available
+      // Sort highlights by creation date, displaying the newest first.
       allHighlights.sort((a, b) => {
         return (
           new Date(b.createdAt || 0) -
@@ -84,22 +98,28 @@ function Highlights() {
         );
       });
 
+      // Update the highlights displayed on the page.
       setHighlights(allHighlights);
 
     } catch (error) {
+      // Log the error and display a user-friendly message.
       console.error("Error loading highlights:", error);
       setError(error.message || "Unable to load highlights.");
     } finally {
+      // Stop the loading indicator after the request completes.
       setLoading(false);
     }
   };
 
+  // Load highlights automatically when the component first renders.
   useEffect(() => {
     loadHighlights();
   }, []);
 
-  // Delete highlight
+  // Delete a selected highlight after user confirmation.
   const handleDelete = async (highlightId) => {
+
+    // Ask the user to confirm before permanently deleting the highlight.
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this highlight?"
     );
@@ -107,29 +127,35 @@ function Highlights() {
     if (!confirmDelete) return;
 
     try {
+      // Send the delete request to the backend.
       await deleteHighlight(highlightId);
 
+      // Remove the deleted highlight from the displayed list.
       setHighlights((previous) =>
         previous.filter((item) => item.id !== highlightId)
       );
 
     } catch (error) {
+      // Display an error if the deletion request fails.
       console.error("Delete highlight error:", error);
       alert("Unable to delete highlight.");
     }
   };
 
-  // Open PDF at highlighted page
+  // Navigate to the PDF viewer and open the page containing the highlight.
   const openPDF = (highlight) => {
+
+    // Store the target page number for the PDF viewer.
     sessionStorage.setItem(
       "targetPDFPage",
       String(highlight.pageNumber)
     );
 
+    // Navigate to the selected document.
     navigate(`/viewer/${highlight.documentId}`);
   };
 
-  // Search highlights
+  // Filter highlights based on the selected text or document name.
   const filteredHighlights = highlights.filter((highlight) => {
     const searchValue = search.toLowerCase();
 
@@ -139,12 +165,12 @@ function Highlights() {
     );
   });
 
-  // Get unique documents containing highlights
+  // Calculate the number of unique documents containing highlights.
   const uniqueDocuments = new Set(
     highlights.map((item) => item.documentId)
   ).size;
 
-  // Loading screen
+  // Display a loading screen while retrieving highlights.
   if (loading) {
     return (
       <div className="highlights-page">
@@ -164,7 +190,7 @@ function Highlights() {
   return (
     <div className="highlights-page">
 
-      {/* Page Header */}
+      {/* Page Header: Displays the page title and refresh action. */}
       <div className="highlights-header">
 
         <div className="highlights-title-area">
@@ -185,6 +211,7 @@ function Highlights() {
           </div>
         </div>
 
+        {/* Reload highlights from the backend. */}
         <button
           className="highlights-refresh-btn"
           onClick={loadHighlights}
@@ -197,7 +224,7 @@ function Highlights() {
 
       </div>
 
-      {/* Statistics */}
+      {/* Statistics: Shows highlight, document, and search result counts. */}
       <div className="highlights-stats">
 
         <div className="highlights-stat-card">
@@ -244,9 +271,10 @@ function Highlights() {
 
       </div>
 
-      {/* Main Content */}
+      {/* Main Content: Contains the search bar and saved highlights. */}
       <div className="highlights-content">
 
+        {/* Section heading and total highlight count. */}
         <div className="highlights-section-title">
 
           <div>
@@ -260,7 +288,7 @@ function Highlights() {
 
         </div>
 
-        {/* Search */}
+        {/* Search: Allows users to find highlights by text or document name. */}
         <div className="highlights-toolbar">
 
           <div className="highlights-search">
@@ -273,6 +301,7 @@ function Highlights() {
               onChange={(event) => setSearch(event.target.value)}
             />
 
+            {/* Display a clear button when the search field is not empty. */}
             {search && (
               <button
                 onClick={() => setSearch("")}
@@ -286,7 +315,7 @@ function Highlights() {
 
         </div>
 
-        {/* Error States */}
+        {/* Display an error message when data cannot be loaded. */}
         {error ? (
 
           <div className="highlights-empty highlights-error">
@@ -296,6 +325,7 @@ function Highlights() {
 
             <p>{error}</p>
 
+            {/* Retry the request if loading fails. */}
             <button onClick={loadHighlights}>
               <RefreshCw size={16} />
               Try Again
@@ -304,7 +334,7 @@ function Highlights() {
 
         ) : filteredHighlights.length === 0 ? (
 
-          /* Empty State */
+          /* Empty State: Displayed when no highlights match the current search. */
           <div className="highlights-empty">
 
             <div className="highlights-empty-icon">
@@ -323,6 +353,7 @@ function Highlights() {
                 : "Try searching with another keyword or document name."}
             </p>
 
+            {/* Navigate to documents or clear the current search. */}
             {highlights.length === 0 ? (
               <button onClick={() => navigate("/documents")}>
                 <FileText size={17} />
@@ -339,7 +370,7 @@ function Highlights() {
 
         ) : (
 
-          /* Highlights List */
+          /* Highlights List: Display all highlights matching the search. */
           <>
             <div className="highlights-results">
               Showing <strong>{filteredHighlights.length}</strong> of{" "}
@@ -348,6 +379,7 @@ function Highlights() {
 
             <div className="highlights-list">
 
+              {/* Render each highlight as an individual card. */}
               {filteredHighlights.map((highlight) => (
 
                 <div
@@ -355,7 +387,7 @@ function Highlights() {
                   key={highlight.id}
                 >
 
-                  {/* Highlight Color */}
+                  {/* Display the saved highlight color. */}
                   <div
                     className="highlight-item-color"
                     style={{
@@ -365,7 +397,7 @@ function Highlights() {
 
                   <div className="highlight-item-content">
 
-                    {/* Document Name */}
+                    {/* Display the name of the PDF containing the highlight. */}
                     <div className="highlight-document-name">
 
                       <div className="highlight-document-icon">
@@ -382,7 +414,7 @@ function Highlights() {
 
                     </div>
 
-                    {/* Highlighted TextS */}
+                    {/* Display the text selected and saved by the user. */}
                     <div
                       className="highlight-text-container"
                       style={{
@@ -394,7 +426,7 @@ function Highlights() {
                       </p>
                     </div>
 
-                    {/* Footer */}
+                    {/* Display the PDF page number and open-document action. */}
                     <div className="highlight-item-footer">
 
                       <span className="highlight-page-badge">
@@ -414,7 +446,7 @@ function Highlights() {
 
                   </div>
 
-                  {/* Delete */}
+                  {/* Delete button: Removes the selected highlight. */}
                   <button
                     className="highlight-delete-btn"
                     title="Delete Highlight"

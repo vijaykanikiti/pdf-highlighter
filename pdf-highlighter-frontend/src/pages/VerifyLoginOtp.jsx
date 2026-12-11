@@ -14,37 +14,46 @@ import "../styles/verifyLoginOtp.css";
 
 const VerifyLoginOtp = () => {
 
+  // Provides navigation after successful OTP verification.
   const navigate = useNavigate();
 
+  // Retrieves the email address temporarily stored during the login process.
   const email = sessionStorage.getItem("pendingLoginEmail");
 
+  // Manages OTP input, loading status, and verification messages.
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Verify OTP
+  // Verifies the OTP entered by the user to complete two-factor authentication.
   const handleVerifyOtp = async (e) => {
 
+    // Prevents the browser from refreshing the page during form submission.
     e.preventDefault();
 
+    // Clears previous messages before starting a new verification request.
     setError("");
     setSuccess("");
 
+    // Checks whether a pending login email exists in session storage.
     if (!email) {
       setError("Login session not found. Please login again.");
       return;
     }
 
+    // Validates that the entered OTP contains exactly six digits.
     if (otp.length !== 6) {
       setError("Please enter the 6-digit OTP.");
       return;
     }
 
+    // Enables the loading state while the backend verifies the OTP.
     setLoading(true);
 
     try {
 
+      // Sends the user's email and OTP to the Spring Boot verification API.
       const response = await fetch(
         "http://localhost:8080/api/auth/verify-login-otp",
         {
@@ -59,10 +68,10 @@ const VerifyLoginOtp = () => {
         }
       );
 
-      // Read backend response as text
+      // Reads the backend response as text to support different response formats.
       const responseText = await response.text();
 
-      // Support both JSON and plain-text responses
+      // Supports both JSON and plain-text responses from the backend.
       let data;
 
       try {
@@ -70,10 +79,11 @@ const VerifyLoginOtp = () => {
           ? JSON.parse(responseText)
           : null;
       } catch {
+        // Uses the original response text when it is not valid JSON.
         data = responseText;
       }
 
-      // Handle backend errors
+      // Handles unsuccessful OTP verification responses from the backend.
       if (!response.ok) {
 
         const errorMessage =
@@ -85,7 +95,7 @@ const VerifyLoginOtp = () => {
 
       }
 
-      // Save session only after successful OTP verification
+      // Creates the authenticated user session using the backend response.
       const session = {
         id: data.id,
         name: data.name,
@@ -93,25 +103,30 @@ const VerifyLoginOtp = () => {
         role: data.role
       };
 
+      // Stores the authenticated user information in local storage.
+      // This happens only after successful OTP verification.
       localStorage.setItem(
         "currentUser",
         JSON.stringify(session)
       );
 
-      // Remove temporary login information
+      // Removes temporary login information after authentication is completed.
       sessionStorage.removeItem("pendingLoginEmail");
 
+      // Displays a success message before redirecting to the dashboard.
       setSuccess("OTP verified successfully! Redirecting...");
 
-      // Navigate to Dashboard
+      // Redirects the authenticated user to the dashboard after one second.
       setTimeout(() => {
         navigate("/dashboard");
       }, 1000);
 
     } catch (err) {
 
+      // Logs OTP verification errors for debugging purposes.
       console.error("OTP Verification Error:", err);
 
+      // Displays a suitable message for network or backend errors.
       setError(
         err.message === "Failed to fetch"
           ? "Unable to connect to server. Please check your backend."
@@ -120,13 +135,14 @@ const VerifyLoginOtp = () => {
 
     } finally {
 
+      // Resets the loading state after the verification request completes.
       setLoading(false);
 
     }
 
   };
 
-  // Redirect if user opens OTP page directly
+  // Prevents direct access to the OTP page without a pending login session.
   if (!email) {
 
     return (
@@ -135,6 +151,7 @@ const VerifyLoginOtp = () => {
 
         <div className="verify-error-card">
 
+          {/* Displays a security icon for the missing session message. */}
           <ShieldCheck size={40} />
 
           <h2>Login Session Not Found</h2>
@@ -144,6 +161,7 @@ const VerifyLoginOtp = () => {
             Please sign in again.
           </p>
 
+          {/* Redirects the user to the login page to start a new session. */}
           <Link to="/login">
             Back to Login
           </Link>
@@ -160,7 +178,7 @@ const VerifyLoginOtp = () => {
 
     <div className="auth-page">
 
-      {/* Theme Toggle */}
+      {/* Provides the application theme switching option. */}
       <div className="auth-theme">
         <ThemeToggle />
       </div>
@@ -169,7 +187,7 @@ const VerifyLoginOtp = () => {
 
         <div className="verify-otp-card">
 
-          {/* Security Icon */}
+          {/* Displays the security icon for two-factor authentication. */}
           <div className="verify-icon">
             <ShieldCheck size={38} />
           </div>
@@ -181,7 +199,7 @@ const VerifyLoginOtp = () => {
             to your registered email address.
           </p>
 
-          {/* Registered Email */}
+          {/* Displays the email address associated with the pending login. */}
           <div className="verify-email">
 
             <Mail size={18} />
@@ -190,13 +208,14 @@ const VerifyLoginOtp = () => {
 
           </div>
 
-          {/* OTP Form */}
+          {/* OTP FORM: Collects the verification code and submits it to the backend. */}
           <form onSubmit={handleVerifyOtp}>
 
             <div className="otp-input-group">
 
               <label>Enter Verification Code</label>
 
+              {/* Accepts numeric OTP input and limits it to six digits. */}
               <input
                 type="text"
                 inputMode="numeric"
@@ -206,8 +225,10 @@ const VerifyLoginOtp = () => {
                 value={otp}
                 onChange={(e) => {
 
+                  // Removes non-numeric characters from the OTP input.
                   const value = e.target.value.replace(/\D/g, "");
 
+                  // Updates the OTP and clears previous messages.
                   setOtp(value);
                   setError("");
                   setSuccess("");
@@ -218,7 +239,7 @@ const VerifyLoginOtp = () => {
 
             </div>
 
-            {/* Error Message */}
+            {/* Displays an error message when OTP verification fails. */}
             {error && (
 
               <div className="otp-error">
@@ -227,7 +248,7 @@ const VerifyLoginOtp = () => {
 
             )}
 
-            {/* Success Message */}
+            {/* Displays a success message after successful OTP verification. */}
             {success && (
 
               <div className="otp-success">
@@ -236,13 +257,14 @@ const VerifyLoginOtp = () => {
 
             )}
 
-            {/* Verify Button */}
+            {/* Submits the OTP and prevents repeated submission while processing. */}
             <button
               type="submit"
               className="verify-otp-button"
               disabled={loading || otp.length !== 6}
             >
 
+              {/* Updates the button text based on the verification status. */}
               {loading
                 ? "Verifying..."
                 : "Verify & Continue"
@@ -254,13 +276,16 @@ const VerifyLoginOtp = () => {
 
           </form>
 
-          {/* Back to Login */}
+          {/* Provides an option to return to the login page. */}
           <div className="verify-back-link">
 
             <Link
               to="/login"
               onClick={() => {
+
+                // Clears the temporary email when the user cancels verification.
                 sessionStorage.removeItem("pendingLoginEmail");
+
               }}
             >
 
@@ -272,7 +297,7 @@ const VerifyLoginOtp = () => {
 
           </div>
 
-          {/* Expiry Information */}
+          {/* Informs the user about the OTP validity period. */}
           <div className="otp-expiry-info">
 
             Your OTP expires in 5 minutes.

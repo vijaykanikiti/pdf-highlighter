@@ -1,6 +1,7 @@
-
+// Import Link component for navigation between application pages
 import { Link } from "react-router-dom";
 
+// Import icons used throughout the home page interface
 import {
   FileText,
   Highlighter,
@@ -13,12 +14,16 @@ import {
   Search
 } from "lucide-react";
 
+// Import theme toggle component for switching between light and dark themes
 import ThemeToggle from "../components/ThemeToggle";
 
+// Import home page styling
 import "../styles/home.css";
 
+// Home component displays the public landing page of the application
 const Home = () => {
 
+  // Define the main features offered by the PDF management application
   const features = [
     {
       icon: <BookOpen size={25} />,
@@ -58,6 +63,7 @@ const Home = () => {
     }
   ];
 
+  // Define the three basic steps for using the PDF management application
   const steps = [
     {
       number: "01",
@@ -80,10 +86,11 @@ const Home = () => {
 
     <div className="home-page">
 
-      {/* NAVBAR */}
+      {/* NAVBAR: Displays application branding, navigation links, and account actions */}
 
       <nav className="home-navbar">
 
+        {/* Application logo with navigation to the home page */}
         <Link to="/" className="home-logo">
           <div className="home-logo-icon">
             <FileText size={23} />
@@ -94,6 +101,7 @@ const Home = () => {
           </span>
         </Link>
 
+        {/* Navigation links for different sections of the landing page */}
         <div className="home-nav-links">
           <a href="#home">Home</a>
           <a href="#features">Features</a>
@@ -101,14 +109,18 @@ const Home = () => {
           <a href="#about">About</a>
         </div>
 
+        {/* Theme switching and user authentication navigation buttons */}
         <div className="home-nav-actions">
 
+          {/* Allow users to switch between light and dark themes */}
           <ThemeToggle />
 
+          {/* Navigate to the existing user login page */}
           <Link to="/login" className="home-login">
             Login
           </Link>
 
+          {/* Navigate to the registration page for new users */}
           <Link to="/register" className="home-register">
             Get Started
           </Link>
@@ -117,17 +129,19 @@ const Home = () => {
 
       </nav>
 
-      {/* HERO SECTION */}
+      {/* HERO SECTION: Introduces the application and its main purpose */}
 
       <section className="hero-section" id="home">
 
         <div className="hero-content">
 
+          {/* Display a short introduction badge for the application */}
           <div className="hero-badge">
             <Sparkles size={15} />
             Your Smart PDF Workspace
           </div>
 
+          {/* Main heading describing the benefits of the application */}
           <h1>
             Read Smarter.
             <br />
@@ -139,12 +153,14 @@ const Home = () => {
             Learn Faster.
           </h1>
 
+          {/* Brief description of the application's core capabilities */}
           <p>
             Organize your PDF documents, highlight important
             information, create smart notes and generate
             summaries — all in one place.
           </p>
 
+          {/* Provide navigation buttons for registration and feature exploration */}
           <div className="hero-buttons">
 
             <Link to="/register" className="hero-primary-btn">
@@ -158,6 +174,7 @@ const Home = () => {
 
           </div>
 
+          {/* Display key benefits to build user confidence */}
           <div className="hero-trust">
 
             <CheckCircle size={17} />
@@ -168,14 +185,17 @@ const Home = () => {
 
         </div>
 
-        {/* HERO PREVIEWS */}
+        {/* HERO PREVIEW: Displays a sample representation of the PDF reading interface */}
 
         <div className="hero-preview">
 
+          {/* Main preview window representing a PDF document */}
           <div className="preview-window">
 
+            {/* Header section displaying the sample PDF file name */}
             <div className="preview-header">
 
+              {/* Decorative window control indicators */}
               <div className="preview-dots">
                 <span></span>
                 <span></span>
@@ -186,8 +206,10 @@ const Home = () => {
 
             </div>
 
+            {/* Preview body containing document tools and sample content */}
             <div className="preview-body">
 
+              {/* Sidebar preview displaying available PDF tools */}
               <div className="preview-sidebar">
 
                 <div><BookOpen size={18} /></div>
@@ -196,6 +218,7 @@ const Home = () => {
 
               </div>
 
+              {/* Sample document content with highlighted text and notes */}
               <div className="preview-document">
 
                 <h3>Research Paper</h3>
@@ -210,6 +233,7 @@ const Home = () => {
                   improving the learning experience.
                 </p>
 
+                {/* Sample highlighted text to demonstrate PDF highlighting */}
                 <div className="highlight-line">
                   Digital learning improves accessibility
                   and educational opportunities.
@@ -220,6 +244,7 @@ const Home = () => {
                   organize their study materials easily.
                 </p>
 
+                {/* Sample note preview demonstrating the note-taking feature */}
                 <div className="preview-note">
                   <NotebookPen size={15} />
                   Important Note: Review this concept.
@@ -231,6 +256,7 @@ const Home = () => {
 
           </div>
 
+          {/* Floating information card highlighting the application's key tools */}
           <div className="floating-card">
             <Sparkles size={18} />
             Smart Notes & Highlights
@@ -240,7 +266,7 @@ const Home = () => {
 
       </section>
 
-      {/* FEATURES SECTION */}
+      {/* FEATURES SECTION: Displays the main features using reusable feature cards */}
 
       <section className="features-section" id="features">
 
@@ -261,18 +287,22 @@ const Home = () => {
 
         </div>
 
+        {/* Dynamically render feature cards using the features array */}
         <div className="features-grid">
 
           {features.map((feature, index) => (
 
             <div className="feature-card" key={index}>
 
+              {/* Display the icon associated with the current feature */}
               <div className="feature-icon">
                 {feature.icon}
               </div>
 
+              {/* Display the feature title */}
               <h3>{feature.title}</h3>
 
+              {/* Display the feature description */}
               <p>{feature.description}</p>
 
             </div>
@@ -283,7 +313,7 @@ const Home = () => {
 
       </section>
 
-      {/* HOW IT WORKS */}
+      {/* HOW IT WORKS SECTION: Explains the basic workflow in three steps */}
 
       <section className="how-section" id="how-it-works">
 
@@ -300,18 +330,22 @@ const Home = () => {
 
         </div>
 
+        {/* Dynamically display the application workflow steps */}
         <div className="steps-grid">
 
           {steps.map((step, index) => (
 
             <div className="step-card" key={index}>
 
+              {/* Display the step number */}
               <div className="step-number">
                 {step.number}
               </div>
 
+              {/* Display the step title */}
               <h3>{step.title}</h3>
 
+              {/* Display the step description */}
               <p>{step.description}</p>
 
             </div>
@@ -322,7 +356,7 @@ const Home = () => {
 
       </section>
 
-      {/* About Section */}
+      {/* ABOUT SECTION: Provides information about the purpose of the platform */}
 
       <section className="about-section" id="about">
 
@@ -343,6 +377,7 @@ const Home = () => {
             documents and important information efficiently.
           </p>
 
+          {/* Redirect users to registration to start using the application */}
           <Link to="/register" className="about-btn">
             Start Organizing
             <ArrowRight size={17} />
@@ -350,13 +385,14 @@ const Home = () => {
 
         </div>
 
+        {/* Display an illustrative PDF icon */}
         <div className="about-icon">
           <FileText size={100} />
         </div>
 
       </section>
 
-      {/* CTA */}
+      {/* CALL TO ACTION SECTION: Encourages visitors to create an account */}
 
       <section className="cta-section">
 
@@ -369,6 +405,7 @@ const Home = () => {
           your documents today.
         </p>
 
+        {/* Navigate to registration when users select the call-to-action button */}
         <Link to="/register" className="cta-btn">
           Create Free Account
           <ArrowRight size={18} />
@@ -376,33 +413,32 @@ const Home = () => {
 
       </section>
 
-     {/* FOOTER */}
+      {/* FOOTER: Contains application information, social links, and legal navigation */}
 
-<footer className="home-footer">
+      <footer className="home-footer">
 
-  <div className="footer-main">
+        <div className="footer-main">
 
-    {/* Brand */}
-    <div className="footer-brand">
+          {/* BRAND SECTION: Displays application logo and short description */}
+          <div className="footer-brand">
 
-      <div className="footer-brand-heading">
-        <div className="home-logo-icon">
-          <FileText size={22} />
-        </div>
+            <div className="footer-brand-heading">
+              <div className="home-logo-icon">
+                <FileText size={22} />
+              </div>
 
-        <span>
-          PDF<span>Manager</span>
-        </span>
-      </div>
+              <span>
+                PDF<span>Manager</span>
+              </span>
+            </div>
 
-      <p>
-        Your personal workspace for smarter PDF reading,
-        highlighting, and note management.
-      </p>
+            <p>
+              Your personal workspace for smarter PDF reading,
+              highlighting, and note management.
+            </p>
 
-      {/* Social Media */}
-
-      <div className="footer-social">
+            {/* SOCIAL MEDIA: Provides links to external social media platforms */}
+            <div className="footer-social">
 
               <a
                 href="https://www.facebook.com"
@@ -442,60 +478,60 @@ const Home = () => {
 
             </div>
 
-      
+          </div>
 
-    </div>
+          {/* QUICK LINKS: Provides shortcuts to important application pages */}
+          <div className="footer-column">
 
-    {/* Quick Link */}
-    <div className="footer-column">
+            <h3>Quick Links</h3>
 
-      <h3>Quick Links</h3>
+            <Link to="/">Home</Link>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
 
-      <Link to="/">Home</Link>
-      <a href="#features">Features</a>
-      <a href="#how-it-works">How It Works</a>
-      <Link to="/login">Login</Link>
-      <Link to="/register">Register</Link>
+          </div>
 
-    </div>
+          {/* LEGAL LINKS: Provides access to application policies and conditions */}
+          <div className="footer-column">
 
-    {/* Legal Links */}
-    <div className="footer-column">
+            <h3>Legal</h3>
 
-      <h3>Legal</h3>
+            <Link to="/terms-and-conditions">
+              Terms & Conditions
+            </Link>
 
-      <Link to="/terms-and-conditions">
-        Terms & Conditions
-      </Link>
+            <Link to="/privacy-policy">
+              Privacy Policy
+            </Link>
 
-      <Link to="/privacy-policy">
-        Privacy Policy
-      </Link>
+          </div>
 
-    </div>
+        </div>
 
-  </div>
+        {/* BOTTOM FOOTER: Displays copyright and application tagline */}
+        <div className="footer-bottom">
 
-  {/* Bottom Footer */}
-  <div className="footer-bottom">
+          <p>
+            © 2026 PDF Highlighter and Notes Manager.
+            All Rights Reserved.
+          </p>
 
-    <p>
-      © 2026 PDF Highlighter and Notes Manager.
-      All Rights Reserved.
-    </p>
+          <p>
+            Made for smarter learning.
+            <Sparkles size={14} />
+          </p>
 
-    <p>
-      Made for smarter learning.
-      <Sparkles size={14} />
-    </p>
+        </div>
 
-  </div>
+      </footer>
 
-</footer>
     </div>
 
   );
 
 };
 
+// Export Home component for use in the application router
 export default Home;

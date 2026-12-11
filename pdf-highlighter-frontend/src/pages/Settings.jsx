@@ -20,6 +20,7 @@ import ThemeToggle from "../components/ThemeToggle";
 
 import "../styles/settings-page.css";
 
+// Default application preferences used when no saved settings are available.
 const defaultSettings = {
   notifications: true,
   autosave: true,
@@ -27,17 +28,20 @@ const defaultSettings = {
 };
 
 function Settings() {
+  // Store the user's application preferences and feedback messages.
   const [settings, setSettings] = useState(defaultSettings);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // Load previously saved settings from localStorage when the page opens.
   useEffect(() => {
     try {
       const savedSettings = JSON.parse(
         localStorage.getItem("pdf-manager-settings") || "null"
       );
 
+      // Merge saved preferences with defaults to handle missing settings.
       if (savedSettings) {
         setSettings({
           ...defaultSettings,
@@ -45,22 +49,27 @@ function Settings() {
         });
       }
     } catch (error) {
+      // Use default preferences if saved settings cannot be loaded.
       console.error("Unable to load settings:", error);
       setSettings(defaultSettings);
     } finally {
+      // Stop displaying the loading screen after initialization.
       setLoading(false);
     }
   }, []);
 
+  // Toggle a boolean preference such as notifications or auto save.
   const handleToggle = (name) => {
     setSettings((prev) => ({
       ...prev,
       [name]: !prev[name],
     }));
 
+    // Clear any previous feedback when a setting is changed.
     setMessage("");
   };
 
+  // Update the default highlight colour selected by the user.
   const handleColorChange = (event) => {
     setSettings((prev) => ({
       ...prev,
@@ -70,6 +79,7 @@ function Settings() {
     setMessage("");
   };
 
+  // Save the current preferences in the browser's localStorage.
   const handleSave = () => {
     try {
       localStorage.setItem(
@@ -77,14 +87,17 @@ function Settings() {
         JSON.stringify(settings)
       );
 
+      // Display a success message after saving preferences.
       setMessage("Your settings have been saved successfully!");
       setMessageType("success");
 
+      // Automatically clear the success message after three seconds.
       setTimeout(() => {
         setMessage("");
         setMessageType("");
       }, 3000);
     } catch (error) {
+      // Display an error message if the preferences cannot be saved.
       console.error("Settings save error:", error);
 
       setMessage("Unable to save settings. Please try again.");
@@ -92,7 +105,9 @@ function Settings() {
     }
   };
 
+  // Restore all preferences to their original default values.
   const handleReset = () => {
+    // Ask for confirmation before resetting the user's preferences.
     const confirmed = window.confirm(
       "Are you sure you want to reset all settings to default?"
     );
@@ -102,8 +117,10 @@ function Settings() {
     try {
       const resetSettings = { ...defaultSettings };
 
+      // Update the settings displayed on the page.
       setSettings(resetSettings);
 
+      // Persist the default preferences in localStorage.
       localStorage.setItem(
         "pdf-manager-settings",
         JSON.stringify(resetSettings)
@@ -112,6 +129,7 @@ function Settings() {
       setMessage("All settings have been reset to default.");
       setMessageType("success");
     } catch (error) {
+      // Handle errors that occur while resetting preferences.
       console.error("Settings reset error:", error);
 
       setMessage("Unable to reset settings.");
@@ -119,6 +137,7 @@ function Settings() {
     }
   };
 
+  // Display a loading indicator while saved preferences are being retrieved.
   if (loading) {
     return (
       <div className="settings-page">
@@ -134,7 +153,7 @@ function Settings() {
   return (
     <div className="settings-page">
 
-      {/* HEADER */}
+      {/* HEADER: Displays the settings page title and description. */}
       <div className="settings-header">
 
         <div>
@@ -157,7 +176,7 @@ function Settings() {
 
       </div>
 
-      {/* SETTINGS OVERVIEW */}
+      {/* SETTINGS OVERVIEW: Shows the current preference status. */}
       <div className="settings-overview">
 
         <div className="settings-overview-card">
@@ -199,7 +218,7 @@ function Settings() {
 
       </div>
 
-      {/* APPEARANCE */}
+      {/* APPEARANCE: Allows users to customize the application theme. */}
       <div className="settings-card">
 
         <div className="settings-card-heading">
@@ -232,6 +251,7 @@ function Settings() {
 
           </div>
 
+          {/* ThemeToggle manages the application's light and dark modes. */}
           <div className="settings-theme-control">
             <ThemeToggle />
           </div>
@@ -240,7 +260,7 @@ function Settings() {
 
       </div>
 
-      {/* NOTIFICATIONS */}
+      {/* NOTIFICATIONS: Controls the user's notification preference. */}
       <div className="settings-card">
 
         <div className="settings-card-heading">
@@ -273,6 +293,7 @@ function Settings() {
 
           </div>
 
+          {/* Update the notification preference when the switch changes. */}
           <label className="settings-switch">
             <input
               type="checkbox"
@@ -288,7 +309,7 @@ function Settings() {
 
       </div>
 
-      {/* DOCUMENT PREFERENCES */}
+      {/* DOCUMENT PREFERENCES: Contains PDF-related customization options. */}
       <div className="settings-card">
 
         <div className="settings-card-heading">
@@ -306,7 +327,7 @@ function Settings() {
 
         </div>
 
-        {/* AUTO SAVE */}
+        {/* AUTO SAVE: Controls the user's automatic saving preference. */}
         <div className="settings-row">
 
           <div className="settings-row-info">
@@ -324,6 +345,7 @@ function Settings() {
 
           </div>
 
+          {/* Update the auto-save preference when the switch changes. */}
           <label className="settings-switch">
             <input
               type="checkbox"
@@ -337,6 +359,7 @@ function Settings() {
 
         </div>
 
+        {/* HIGHLIGHT COLOUR: Lets users choose their preferred highlight colour. */}
         <div className="settings-row settings-color-row">
 
           <div className="settings-row-info">
@@ -356,6 +379,7 @@ function Settings() {
 
           <div className="settings-color-control">
 
+            {/* Preview the currently selected highlight colour. */}
             <div
               className="settings-color-preview"
               style={{
@@ -363,6 +387,7 @@ function Settings() {
               }}
             />
 
+            {/* Colour input updates the highlight colour preference. */}
             <input
               type="color"
               value={settings.highlightColor}
@@ -370,6 +395,7 @@ function Settings() {
               aria-label="Choose highlight colour"
             />
 
+            {/* Display the selected colour as a hexadecimal value. */}
             <span>{settings.highlightColor.toUpperCase()}</span>
 
           </div>
@@ -378,7 +404,7 @@ function Settings() {
 
       </div>
 
-      {/* MESSAGE */}
+      {/* MESSAGE: Displays success or error feedback to the user. */}
       {message && (
         <div className={`settings-message ${messageType}`}>
 
@@ -393,7 +419,7 @@ function Settings() {
         </div>
       )}
 
-      {/* ACTIONS */}
+      {/* ACTIONS: Provides options to reset or save application preferences. */}
       <div className="settings-actions">
 
         <div className="settings-actions-info">
@@ -403,6 +429,7 @@ function Settings() {
 
         <div className="settings-action-buttons">
 
+          {/* Reset all preferences to their default values. */}
           <button
             className="settings-reset-btn"
             onClick={handleReset}
@@ -411,6 +438,7 @@ function Settings() {
             Reset Defaults
           </button>
 
+          {/* Save the updated preferences to localStorage. */}
           <button
             className="settings-save-btn"
             onClick={handleSave}

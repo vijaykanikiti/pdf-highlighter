@@ -26,24 +26,30 @@ import "../styles/dashboard.css";
 
 const Dashboard = () => {
 
+  // Retrieve the currently logged-in user's information from localStorage.
   const currentUser = JSON.parse(
     localStorage.getItem("currentUser") || "{}"
   );
 
+  // Display the user's name in the dashboard welcome message.
   const userName = currentUser.name || "User";
 
+  // Store the user's PDF documents and recently created notes.
   const [documents, setDocuments] = useState([]);
   const [recentNotes, setRecentNotes] = useState([]);
 
+  // Store the total number of highlights and notes.
   const [totalHighlights, setTotalHighlights] = useState(0);
   const [totalNotes, setTotalNotes] = useState(0);
 
+  // Manage the dashboard loading state and API error messages.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Current date
+  // Get the current date for displaying it in the dashboard.
   const today = new Date();
 
+  // Format the current date into a readable string.
   const formattedDate = today.toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -51,7 +57,7 @@ const Dashboard = () => {
     year: "numeric"
   });
 
-  // Greeting
+  // Return a greeting based on the current time of day.
   const getGreeting = () => {
 
     const hour = today.getHours();
@@ -63,13 +69,15 @@ const Dashboard = () => {
 
   };
 
-  // Format dates
+  // Convert a date value into a readable date format.
   const formatDate = (dateValue) => {
 
+    // Display a default value if the date is unavailable.
     if (!dateValue) return "Recently";
 
     const date = new Date(dateValue);
 
+    // Handle invalid date values.
     if (isNaN(date.getTime())) return "Recently";
 
     return date.toLocaleDateString("en-US", {
@@ -80,23 +88,25 @@ const Dashboard = () => {
 
   };
 
-  // Load Dashboard Data
+  // Load the user's documents, highlights, and notes when the dashboard opens.
   useEffect(() => {
 
     const loadDashboard = async () => {
 
       try {
 
+        // Start loading and clear any previous error message.
         setLoading(true);
         setError("");
 
+        // Check whether a valid user session is available.
         if (!currentUser.id) {
           throw new Error(
             "User session not found. Please login again."
           );
         }
 
-        // 1. Get user documents
+        // 1. Fetch all PDF documents belonging to the logged-in user.
         const documentResponse = await fetch(
           `${API_BASE_URL}/documents/user/${currentUser.id}`
         );
@@ -107,10 +117,12 @@ const Dashboard = () => {
 
         const documentData = await documentResponse.json();
 
+        // Ensure the API response contains an array of documents.
         const userDocuments = Array.isArray(documentData)
           ? documentData
           : [];
 
+        // Sort documents by upload or creation date, newest first.
         const sortedDocuments = userDocuments
           .slice()
           .sort((a, b) => {
@@ -125,7 +137,7 @@ const Dashboard = () => {
 
         setDocuments(sortedDocuments);
 
-        // 2. Get highlights
+        // 2. Fetch highlights for each document.
         const highlightResults = await Promise.all(
 
           userDocuments.map(async (doc) => {
@@ -136,14 +148,17 @@ const Dashboard = () => {
                 `${API_BASE_URL}/highlights/document/${doc.id}`
               );
 
+              // Return an empty array if the request is unsuccessful.
               if (!response.ok) return [];
 
               const data = await response.json();
 
+              // Ensure the response contains an array of highlights.
               return Array.isArray(data) ? data : [];
 
             } catch {
 
+              // Prevent one failed highlights request from stopping the dashboard.
               return [];
 
             }
@@ -152,7 +167,7 @@ const Dashboard = () => {
 
         );
 
-        // 3. Get notes
+        // 3. Fetch notes for each document.
         const noteResults = await Promise.all(
 
           userDocuments.map(async (doc) => {
@@ -163,14 +178,17 @@ const Dashboard = () => {
                 `${API_BASE_URL}/notes/document/${doc.id}`
               );
 
+              // Return an empty array if the request is unsuccessful.
               if (!response.ok) return [];
 
               const data = await response.json();
 
+              // Ensure the response contains an array of notes.
               return Array.isArray(data) ? data : [];
 
             } catch {
 
+              // Prevent one failed notes request from stopping the dashboard.
               return [];
 
             }
@@ -179,26 +197,28 @@ const Dashboard = () => {
 
         );
 
-        // 4. Calculate highlights
+        // 4. Combine highlights from all documents and calculate their total.
         const allHighlights = highlightResults.flat();
 
         setTotalHighlights(allHighlights.length);
 
-        // 5. Calculate notes
+        // 5. Combine notes from all documents and calculate their total.
         const allNotes = noteResults.flat();
 
         setTotalNotes(allNotes.length);
 
-        // 6. Recent notes
+        // 6. Prepare the three most recently created notes for display.
         const sortedNotes = allNotes
 
           .map((note) => {
 
+            // Find the document associated with the current note.
             const document = userDocuments.find(
               (doc) =>
                 Number(doc.id) === Number(note.documentId)
             );
 
+            // Attach the document name to the note for display.
             return {
 
               ...note,
@@ -213,6 +233,7 @@ const Dashboard = () => {
 
           })
 
+          // Sort notes by creation date, newest first.
           .sort((a, b) => {
 
             return new Date(b.createdAt || 0) -
@@ -220,10 +241,12 @@ const Dashboard = () => {
 
           });
 
+        // Display only the three most recent notes.
         setRecentNotes(sortedNotes.slice(0, 3));
 
       } catch (err) {
 
+        // Log the error and display a readable message on the dashboard.
         console.error("Dashboard error:", err);
 
         setError(
@@ -232,17 +255,19 @@ const Dashboard = () => {
 
       } finally {
 
+        // Stop the loading indicator after the requests finish.
         setLoading(false);
 
       }
 
     };
 
+    // Execute the dashboard data-loading function.
     loadDashboard();
 
   }, [currentUser.id]);
 
-  // Document colors
+  // Return a color class for document icons based on their list position.
   const getDocumentColor = (index) => {
 
     const colors = ["blue", "purple", "orange"];
@@ -251,17 +276,21 @@ const Dashboard = () => {
 
   };
 
-  // Format document size
+  // Convert the document size from bytes into KB or MB for display.
   const formatFileSize = (size) => {
 
+    // Display a default label if the file size is unavailable.
     if (!size) return "PDF Document";
 
+    // Return the original value if the size is already formatted as text.
     if (typeof size === "string") return size;
 
+    // Convert bytes into kilobytes for smaller files.
     if (size < 1024 * 1024) {
       return `${(size / 1024).toFixed(1)} KB`;
     }
 
+    // Convert bytes into megabytes for larger files.
     return `${(size / (1024 * 1024)).toFixed(2)} MB`;
 
   };
@@ -272,6 +301,7 @@ const Dashboard = () => {
 
       {/* =====================================
           WELCOME SECTION
+          Displays the greeting, current date, and dashboard shortcuts.
       ===================================== */}
 
       <section className="dashboard-hero">
@@ -294,6 +324,7 @@ const Dashboard = () => {
 
           <div className="dashboard-hero-actions">
 
+            {/* Navigate to the PDF upload page. */}
             <Link
               to="/upload"
               className="dashboard-upload-btn"
@@ -307,6 +338,7 @@ const Dashboard = () => {
 
             </Link>
 
+            {/* Navigate to the user's document library. */}
             <Link
               to="/documents"
               className="dashboard-secondary-btn"
@@ -322,6 +354,7 @@ const Dashboard = () => {
 
         </div>
 
+        {/* Decorative illustration representing smart PDF reading. */}
         <div className="dashboard-hero-visual">
 
           <div className="hero-decoration hero-circle-one"></div>
@@ -346,6 +379,7 @@ const Dashboard = () => {
 
           </div>
 
+          {/* Floating icons used in the dashboard illustration. */}
           <div className="hero-floating-icon hero-float-one">
             <Highlighter size={21} />
           </div>
@@ -362,8 +396,7 @@ const Dashboard = () => {
 
       </section>
 
-      {/* ERROR */}
-
+      {/* Display an error message if dashboard data could not be loaded. */}
       {error && (
 
         <div className="dashboard-error">
@@ -374,6 +407,7 @@ const Dashboard = () => {
 
       {/* =====================================
           STATISTICS
+          Displays document, highlight, note, and AI tool information.
       ===================================== */}
 
       <section className="dashboard-section">
@@ -394,8 +428,7 @@ const Dashboard = () => {
 
         <div className="dashboard-stats">
 
-          {/* Documents */}
-
+          {/* Total number of PDF documents uploaded by the user. */}
           <div className="stat-card">
 
             <div className="stat-card-top">
@@ -423,8 +456,7 @@ const Dashboard = () => {
 
           </div>
 
-          {/* Highlights */}
-
+          {/* Total number of saved text highlights. */}
           <div className="stat-card">
 
             <div className="stat-card-top">
@@ -452,8 +484,7 @@ const Dashboard = () => {
 
           </div>
 
-          {/* Notes */}
-
+          {/* Total number of saved notes. */}
           <div className="stat-card">
 
             <div className="stat-card-top">
@@ -481,8 +512,7 @@ const Dashboard = () => {
 
           </div>
 
-          {/* AI */}
-
+          {/* Shortcut information about the available AI tools. */}
           <div className="stat-card">
 
             <div className="stat-card-top">
@@ -514,6 +544,7 @@ const Dashboard = () => {
 
       {/* =====================================
           QUICK ACTIONS
+          Provides direct navigation to commonly used features.
       ===================================== */}
 
       <section className="dashboard-section quick-actions-section">
@@ -536,6 +567,7 @@ const Dashboard = () => {
 
         <div className="quick-actions-grid">
 
+          {/* Quick link for uploading a new PDF. */}
           <Link
             to="/upload"
             className="quick-action-card"
@@ -559,6 +591,7 @@ const Dashboard = () => {
 
           </Link>
 
+          {/* Quick link for opening the document library. */}
           <Link
             to="/documents"
             className="quick-action-card"
@@ -582,6 +615,7 @@ const Dashboard = () => {
 
           </Link>
 
+          {/* Quick link for accessing saved notes. */}
           <Link
             to="/notes"
             className="quick-action-card"
@@ -611,11 +645,12 @@ const Dashboard = () => {
 
       {/* =====================================
           DOCUMENTS AND NOTES
+          Displays the user's recently uploaded PDFs and saved notes.
       ===================================== */}
 
       <section className="dashboard-content-grid">
 
-        {/* RECENT DOCUMENT */}
+        {/* RECENT DOCUMENTS PANEL */}
 
         <div className="dashboard-panel">
 
@@ -633,6 +668,7 @@ const Dashboard = () => {
 
             </div>
 
+            {/* Navigate to the complete document list. */}
             <Link
               to="/documents"
               className="panel-view-all"
@@ -645,6 +681,7 @@ const Dashboard = () => {
 
           <div className="recent-documents">
 
+            {/* Show a loading indicator while documents are being fetched. */}
             {loading ? (
 
               <div className="dashboard-loading">
@@ -654,6 +691,7 @@ const Dashboard = () => {
 
             ) : documents.length === 0 ? (
 
+              // Display an empty state when the user has no uploaded PDFs.
               <div className="dashboard-empty">
 
                 <div className="empty-icon">
@@ -672,6 +710,7 @@ const Dashboard = () => {
 
             ) : (
 
+              // Display the four most recently uploaded documents.
               documents.slice(0, 4).map((doc, index) => (
 
                 <div
@@ -679,6 +718,7 @@ const Dashboard = () => {
                   key={doc.id}
                 >
 
+                  {/* Assign a color to the document icon. */}
                   <div
                     className={`document-icon ${getDocumentColor(index)}`}
                   >
@@ -687,6 +727,7 @@ const Dashboard = () => {
 
                   <div className="document-info">
 
+                    {/* Display the available document name. */}
                     <h4>
                       {doc.originalFileName ||
                         doc.title ||
@@ -696,6 +737,7 @@ const Dashboard = () => {
 
                     <div className="document-meta">
 
+                      {/* Display document size, page count, and upload date. */}
                       <span>
                         {formatFileSize(
                           doc.fileSize || doc.size
@@ -720,6 +762,7 @@ const Dashboard = () => {
 
                   </div>
 
+                  {/* Navigate to the document list. */}
                   <Link
                     to="/documents"
                     className="document-more"
@@ -738,7 +781,7 @@ const Dashboard = () => {
 
         </div>
 
-        {/* RECENT NOTES */}
+        {/* RECENT NOTES PANEL */}
 
         <div className="dashboard-panel">
 
@@ -756,6 +799,7 @@ const Dashboard = () => {
 
             </div>
 
+            {/* Navigate to the complete notes page. */}
             <Link
               to="/notes"
               className="panel-view-all"
@@ -768,6 +812,7 @@ const Dashboard = () => {
 
           <div className="recent-notes">
 
+            {/* Show a loading indicator while notes are being fetched. */}
             {loading ? (
 
               <div className="dashboard-loading">
@@ -777,6 +822,7 @@ const Dashboard = () => {
 
             ) : recentNotes.length === 0 ? (
 
+              // Display an empty state when no notes are available.
               <div className="dashboard-empty">
 
                 <div className="empty-icon">
@@ -795,6 +841,7 @@ const Dashboard = () => {
 
             ) : (
 
+              // Display the recently saved notes.
               recentNotes.map((note) => (
 
                 <div
@@ -808,11 +855,13 @@ const Dashboard = () => {
 
                   <div className="note-content">
 
+                    {/* Display selected text or the related document name. */}
                     <h4>
                       {note.selectedText ||
                         note.documentName}
                     </h4>
 
+                    {/* Display the saved note content. */}
                     <p>
                       {note.content || "No note content"}
                     </p>
@@ -847,6 +896,7 @@ const Dashboard = () => {
 
       {/* =====================================
           RECENT ACTIVITY
+          Displays the latest document, note, and highlight activities.
       ===================================== */}
 
       <section className="dashboard-panel activity-panel">
@@ -873,6 +923,7 @@ const Dashboard = () => {
 
         <div className="activity-list">
 
+          {/* Display a loading indicator while dashboard data is loading. */}
           {loading ? (
 
             <div className="dashboard-loading">
@@ -884,6 +935,7 @@ const Dashboard = () => {
 
             <>
 
+              {/* Display the most recently uploaded document activity. */}
               {documents.length > 0 && (
 
                 <div className="activity-row">
@@ -922,6 +974,7 @@ const Dashboard = () => {
 
               )}
 
+              {/* Display the latest note activity. */}
               {recentNotes.length > 0 && (
 
                 <div className="activity-row">
@@ -951,6 +1004,7 @@ const Dashboard = () => {
 
               )}
 
+              {/* Display the total number of saved highlights. */}
               {totalHighlights > 0 && (
 
                 <div className="activity-row">
@@ -982,6 +1036,7 @@ const Dashboard = () => {
 
               )}
 
+              {/* Display a message when there is no activity to show. */}
               {documents.length === 0 &&
                 recentNotes.length === 0 &&
                 totalHighlights === 0 && (
@@ -1001,8 +1056,7 @@ const Dashboard = () => {
 
       </section>
 
-      {/* BOTTOM FOOTER */}
-
+      {/* Dashboard footer with copyright and project tagline. */}
       <div className="dashboard-footer">
 
         <p>

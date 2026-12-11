@@ -25,30 +25,38 @@ import API_BASE_URL from "../utils/api";
 import "../styles/notes.css";
 
 function Notes() {
+
+  // Store all notes, search input, loading status and error messages.
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Used to navigate between application pages.
   const navigate = useNavigate();
 
-  // Load notes from backend
+  // ==========================================
+  // LOAD NOTES FROM BACKEND
+  // ==========================================
+
   const loadNotes = async () => {
     try {
       setLoading(true);
       setError("");
 
+      // Get the currently logged-in user's details from localStorage.
       const currentUser = JSON.parse(
         localStorage.getItem("currentUser") || "null"
       );
 
+      // Stop loading notes if the user is not logged in.
       if (!currentUser?.id) {
         setNotes([]);
         setError("Please login to view your notes.");
         return;
       }
 
-      // Fetch user's PDF documents
+      // Fetch all PDF documents belonging to the logged-in user.
       const response = await fetch(
         `${API_BASE_URL}/documents/user/${currentUser.id}`
       );
@@ -59,11 +67,13 @@ function Notes() {
 
       const documents = await response.json();
 
-      // Fetch notes for every document
+      // Fetch notes separately for each document.
+      // Promise.all waits until all document note requests are completed.
       const notesResults = await Promise.all(
         documents.map(async (document) => {
           const documentNotes = await getNotesByDocument(document.id);
 
+          // Attach the PDF document name to each note for display.
           return documentNotes.map((note) => ({
             ...note,
             documentName:
@@ -75,9 +85,10 @@ function Notes() {
         })
       );
 
+      // Combine notes from all documents into a single array.
       const updatedNotes = notesResults.flat();
 
-      // Sort newest notes first
+      // Sort notes by creation date, showing the newest notes first.
       updatedNotes.sort((a, b) => {
         return (
           new Date(b.createdAt || 0) -
@@ -88,19 +99,31 @@ function Notes() {
       setNotes(updatedNotes);
 
     } catch (error) {
+
+      // Log the error and display a message in the application.
       console.error("Notes loading error:", error);
       setError(error.message || "Unable to load notes.");
+
     } finally {
+
+      // Stop the loading indicator after the request completes.
       setLoading(false);
+
     }
   };
 
+  // Load the user's notes automatically when the component mounts.
   useEffect(() => {
     loadNotes();
   }, []);
 
-  // Delete note
+  // ==========================================
+  // DELETE NOTE
+  // ==========================================
+
   const handleDelete = async (id) => {
+
+    // Ask the user to confirm before permanently deleting a note.
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this note?"
     );
@@ -108,29 +131,46 @@ function Notes() {
     if (!confirmDelete) return;
 
     try {
+
+      // Send the delete request to the backend.
       await deleteNote(id);
 
+      // Remove the deleted note from the current screen.
       setNotes((previousNotes) =>
         previousNotes.filter((note) => note.id !== id)
       );
 
     } catch (error) {
+
+      // Display an error if the backend cannot delete the note.
       console.error("Note deletion error:", error);
       alert("Unable to delete note.");
+
     }
   };
 
-  // Open PDF at the note's page
+  // ==========================================
+  // OPEN PDF AT THE NOTE'S PAGE
+  // ==========================================
+
   const openPDF = (note) => {
+
+    // Store the note's page number so the PDF viewer
+    // can automatically open the corresponding page.
     sessionStorage.setItem(
       "targetPDFPage",
       String(note.pageNumber)
     );
 
+    // Navigate to the PDF viewer using the document ID.
     navigate(`/viewer/${note.documentId}`);
   };
 
-  // Search notes
+  // ==========================================
+  // SEARCH NOTES
+  // ==========================================
+
+  // Filter notes based on note content, selected PDF text or document name.
   const filteredNotes = notes.filter((note) => {
     const searchValue = search.toLowerCase();
 
@@ -141,21 +181,32 @@ function Notes() {
     );
   });
 
-  // Unique documents containing notes
+  // ==========================================
+  // CALCULATE NOTE STATISTICS
+  // ==========================================
+
+  // Count the number of unique PDF documents that contain notes.
   const uniqueDocuments = new Set(
     notes.map((note) => note.documentId)
   ).size;
 
-  // Format date
+  // ==========================================
+  // FORMAT DATE
+  // ==========================================
+
   const formatDate = (date) => {
+
+    // Return a default message when no date is available.
     if (!date) return "Unknown date";
 
     const parsedDate = new Date(date);
 
+    // Check whether the provided date is valid.
     if (Number.isNaN(parsedDate.getTime())) {
       return "Unknown date";
     }
 
+    // Display the date in Indian date format.
     return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
@@ -163,7 +214,11 @@ function Notes() {
     });
   };
 
-  // Loading screen
+  // ==========================================
+  // LOADING SCREEN
+  // ==========================================
+
+  // Display a loading screen while notes are being retrieved.
   if (loading) {
     return (
       <div className="notes-page">
@@ -176,10 +231,14 @@ function Notes() {
     );
   }
 
+  // ==========================================
+  // MAIN NOTES PAGE
+  // ==========================================
+
   return (
     <div className="notes-page">
 
-      {/* Page Header */}
+      {/* Page Header: Displays the page title and refresh button. */}
       <div className="notes-heading">
 
         <div className="notes-title-area">
@@ -202,6 +261,7 @@ function Notes() {
 
         </div>
 
+        {/* Reload notes from the backend when clicked. */}
         <button
           className="notes-refresh-btn"
           onClick={loadNotes}
@@ -213,9 +273,13 @@ function Notes() {
 
       </div>
 
-      {/* Statistics */}
+      {/* ==========================================
+          NOTES STATISTICS
+          ========================================== */}
+
       <div className="notes-stats">
 
+        {/* Display the total number of saved notes. */}
         <div className="notes-stat-card">
 
           <div className="notes-stat-icon">
@@ -230,6 +294,7 @@ function Notes() {
 
         </div>
 
+        {/* Display the number of PDF documents containing notes. */}
         <div className="notes-stat-card">
 
           <div className="notes-stat-icon purple">
@@ -244,6 +309,7 @@ function Notes() {
 
         </div>
 
+        {/* Display the number of notes matching the search. */}
         <div className="notes-stat-card">
 
           <div className="notes-stat-icon green">
@@ -260,9 +326,13 @@ function Notes() {
 
       </div>
 
-      {/* Main Notes Section */}
+      {/* ==========================================
+          MAIN NOTES SECTION
+          ========================================== */}
+
       <div className="notes-main-section">
 
+        {/* Section heading and total note count. */}
         <div className="notes-section-heading">
 
           <div>
@@ -279,7 +349,7 @@ function Notes() {
 
         </div>
 
-        {/* Search */}
+        {/* Search input for filtering saved notes. */}
         <div className="notes-toolbar">
 
           <div className="notes-search">
@@ -293,6 +363,7 @@ function Notes() {
               onChange={(event) => setSearch(event.target.value)}
             />
 
+            {/* Clear the search input when the clear button is clicked. */}
             {search && (
               <button
                 onClick={() => setSearch("")}
@@ -306,9 +377,13 @@ function Notes() {
 
         </div>
 
-        {/* Error */}
+        {/* ==========================================
+            ERROR, EMPTY AND NOTES LIST STATES
+            ========================================== */}
+
         {error ? (
 
+          // Display an error message when notes cannot be loaded.
           <div className="empty-notes notes-error">
 
             <FileText size={45} />
@@ -317,6 +392,7 @@ function Notes() {
 
             <p>{error}</p>
 
+            {/* Retry loading notes from the backend. */}
             <button onClick={loadNotes}>
               <RefreshCw size={16} />
               Try Again
@@ -326,7 +402,7 @@ function Notes() {
 
         ) : filteredNotes.length === 0 ? (
 
-          /* Empty State */
+          // Display an appropriate message when no notes are available.
           <div className="empty-notes">
 
             <div className="empty-notes-icon">
@@ -345,6 +421,7 @@ function Notes() {
                 : "We couldn't find any notes matching your search."}
             </p>
 
+            {/* Navigate to documents or clear the search based on the current state. */}
             {notes.length === 0 ? (
               <button onClick={() => navigate("/documents")}>
                 <FileText size={17} />
@@ -361,21 +438,23 @@ function Notes() {
 
         ) : (
 
-          /* Notes List */
+          // Display all notes matching the current search.
           <>
 
+            {/* Show how many notes match the search. */}
             <div className="notes-results">
               Showing <strong>{filteredNotes.length}</strong> of{" "}
               <strong>{notes.length}</strong> notes
             </div>
 
+            {/* Render each saved note as an individual card. */}
             <div className="notes-grid">
 
               {filteredNotes.map((note) => (
 
                 <div className="note-card" key={note.id}>
 
-                  {/* Card Header */}
+                  {/* Card Header: Displays the note icon, type and delete action. */}
                   <div className="note-card-heading">
 
                     <div className="note-card-icon">
@@ -386,6 +465,7 @@ function Notes() {
                       PERSONAL NOTE
                     </span>
 
+                    {/* Delete the selected note. */}
                     <button
                       className="delete-note-btn"
                       onClick={() => handleDelete(note.id)}
@@ -397,7 +477,7 @@ function Notes() {
 
                   </div>
 
-                  {/* Note Content */}
+                  {/* Note Content: Displays the user's saved explanation. */}
                   <div className="note-card-body">
 
                     <h3>My Note</h3>
@@ -408,7 +488,7 @@ function Notes() {
 
                   </div>
 
-                  {/* Selected Text */}
+                  {/* Selected Text: Shows the original PDF text linked to the note. */}
                   <div className="note-reference">
 
                     <strong>
@@ -422,7 +502,7 @@ function Notes() {
 
                   </div>
 
-                  {/* PDF Reference */}
+                  {/* PDF Reference: Displays the document associated with the note. */}
                   <div className="note-document">
 
                     <FileText size={17} />
@@ -433,7 +513,7 @@ function Notes() {
 
                   </div>
 
-                  {/* Metadata */}
+                  {/* Metadata: Displays the PDF page number and note creation date. */}
                   <div className="note-card-footer">
 
                     <span>
@@ -448,7 +528,7 @@ function Notes() {
 
                   </div>
 
-                  {/* Open PDF */}
+                  {/* Open the associated PDF at the page where the note was created. */}
                   <button
                     className="open-note-pdf-btn"
                     onClick={() => openPDF(note)}

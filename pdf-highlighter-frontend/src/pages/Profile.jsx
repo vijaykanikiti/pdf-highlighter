@@ -23,6 +23,7 @@ import "../styles/profile.css";
 function Profile() {
   const navigate = useNavigate();
 
+  // Store the user's profile information and initialize default values.
   const [profile, setProfile] = useState({
     name: "",
     email: "",
@@ -31,36 +32,44 @@ function Profile() {
     role: "USER",
   });
 
+  // Manage success/error messages and profile loading/saving states.
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  // Load the user's profile information when the component is mounted.
   useEffect(() => {
     const loadProfile = async () => {
       try {
+        // Retrieve the logged-in user's session from localStorage.
         const currentUser = JSON.parse(
           localStorage.getItem("currentUser") || "{}"
         );
 
+        // Retrieve additional profile information saved locally.
         const savedProfile = JSON.parse(
           localStorage.getItem("userProfile") || "{}"
         );
 
+        // Check whether the logged-in user's ID is available.
         if (!currentUser.id) {
           throw new Error("User ID not found. Please login again.");
         }
 
+        // Fetch the user's latest account information from the backend.
         const response = await fetch(
           `${API_BASE_URL}/users/${currentUser.id}`
         );
 
+        // Handle unsuccessful API responses.
         if (!response.ok) {
           throw new Error("Unable to load profile.");
         }
 
         const userData = await response.json();
 
+        // Populate the profile form with backend and locally saved data.
         setProfile({
           name: userData.name || "",
           email: userData.email || "",
@@ -69,10 +78,12 @@ function Profile() {
           role: userData.role || "USER",
         });
       } catch (error) {
+        // Log errors and display a message if profile loading fails.
         console.error("Profile loading error:", error);
         setMessage(error.message || "Unable to load profile.");
         setMessageType("error");
       } finally {
+        // Stop the loading indicator after the request completes.
         setLoading(false);
       }
     };
@@ -80,18 +91,22 @@ function Profile() {
     loadProfile();
   }, []);
 
+  // Update the corresponding profile field whenever the user types.
   const handleChange = (event) => {
     const { name, value } = event.target;
 
+    // Preserve existing values while updating the selected field.
     setProfile((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
+  // Validate and save the updated profile information.
   const handleSave = async (event) => {
     event.preventDefault();
 
+    // Ensure that the required name and email fields are not empty.
     if (!profile.name.trim() || !profile.email.trim()) {
       setMessage("Name and email are required.");
       setMessageType("error");
@@ -99,22 +114,27 @@ function Profile() {
     }
 
     try {
+      // Start the saving process and clear previous messages.
       setSaving(true);
       setMessage("");
 
+      // Retrieve the current user's session information.
       const currentUser = JSON.parse(
         localStorage.getItem("currentUser") || "{}"
       );
 
+      // Verify that a valid user ID is available.
       if (!currentUser.id) {
         throw new Error("User ID not found. Please login again.");
       }
 
+      // Prepare the profile fields that are updated through the backend.
       const updatedProfile = {
         name: profile.name.trim(),
         email: profile.email.trim(),
       };
 
+      // Send the updated name and email to the Spring Boot backend.
       const response = await fetch(
         `${API_BASE_URL}/users/${currentUser.id}`,
         {
@@ -126,6 +146,7 @@ function Profile() {
         }
       );
 
+      // Read and display the backend error if the update fails.
       if (!response.ok) {
         const error = await response.text();
         throw new Error(error || "Unable to update profile.");
@@ -133,7 +154,8 @@ function Profile() {
 
       const updatedUser = await response.json();
 
-      // Save phone and bio locally
+      // Save phone and bio locally because these fields are not sent
+      // to the backend by the current profile update request.
       const localProfile = {
         phone: profile.phone,
         bio: profile.bio,
@@ -148,7 +170,8 @@ function Profile() {
         })
       );
 
-      // Update logged-in user information
+      // Update the logged-in user information in localStorage
+      // so the latest name, email, and role are available across the app.
       localStorage.setItem(
         "currentUser",
         JSON.stringify({
@@ -159,6 +182,7 @@ function Profile() {
         })
       );
 
+      // Refresh the profile form with the updated backend response.
       setProfile((prev) => ({
         ...prev,
         name: updatedUser.name,
@@ -166,23 +190,28 @@ function Profile() {
         role: updatedUser.role || prev.role,
       }));
 
+      // Display a success message after the profile is updated.
       setMessage("Your profile has been updated successfully!");
       setMessageType("success");
 
+      // Automatically clear the success message after three seconds.
       setTimeout(() => {
         setMessage("");
         setMessageType("");
       }, 3000);
 
     } catch (error) {
+      // Handle and display errors that occur during profile updates.
       console.error("Profile update error:", error);
       setMessage(error.message || "Unable to update profile.");
       setMessageType("error");
     } finally {
+      // Re-enable the save button after the operation completes.
       setSaving(false);
     }
   };
 
+  // Generate the user's initials for the profile avatar.
   const initials = profile.name
     ? profile.name
         .trim()
@@ -193,6 +222,7 @@ function Profile() {
         .toUpperCase()
     : "U";
 
+  // Display a loading screen while profile information is being retrieved.
   if (loading) {
     return (
       <div className="profile-page">
@@ -208,7 +238,8 @@ function Profile() {
   return (
     <div className="profile-page">
 
-      {/* PAGE HEADER */}
+      {/* PAGE HEADER
+          Displays the page title, description, and dashboard navigation. */}
       <div className="profile-header">
         <div>
           <div className="profile-eyebrow">
@@ -223,6 +254,7 @@ function Profile() {
           </p>
         </div>
 
+        {/* Navigate back to the dashboard. */}
         <button
           className="profile-back-btn"
           onClick={() => navigate("/dashboard")}
@@ -232,10 +264,12 @@ function Profile() {
         </button>
       </div>
 
-      {/* PROFILE LAYOUT */}
+      {/* PROFILE LAYOUT
+          Contains the profile summary card and personal information form. */}
       <div className="profile-layout">
 
-        {/* LEFT PROFILE CARD */}
+        {/* LEFT PROFILE CARD
+            Displays the user's avatar, account type, and profile details. */}
         <div className="profile-sidebar-card">
 
           <div className="profile-cover">
@@ -244,6 +278,7 @@ function Profile() {
 
           <div className="profile-avatar-section">
 
+            {/* Display the generated initials as the profile avatar. */}
             <div className="profile-avatar">
               {initials}
             </div>
@@ -252,6 +287,7 @@ function Profile() {
 
             <p>{profile.email}</p>
 
+            {/* Display the user's account role. */}
             <span className="profile-role">
               <ShieldCheck size={14} />
               {profile.role}
@@ -261,6 +297,7 @@ function Profile() {
 
           <div className="profile-sidebar-divider" />
 
+          {/* Display additional account information. */}
           <div className="profile-account-info">
 
             <div className="profile-info-row">
@@ -302,7 +339,8 @@ function Profile() {
 
         </div>
 
-        {/* RIGHT FORM CARD */}
+        {/* RIGHT FORM CARD
+            Allows the user to view and update personal information. */}
         <div className="profile-card">
 
           <div className="profile-form-header">
@@ -318,11 +356,12 @@ function Profile() {
             </div>
           </div>
 
+          {/* Submit the form to save the updated profile information. */}
           <form onSubmit={handleSave}>
 
             <div className="profile-form-grid">
 
-              {/* FULL NAME */}
+              {/* FULL NAME FIELD */}
               <div className="profile-field">
                 <label htmlFor="profile-name">
                   Full Name <span>*</span>
@@ -343,7 +382,7 @@ function Profile() {
                 </div>
               </div>
 
-              {/* EMAIL */}
+              {/* EMAIL ADDRESS FIELD */}
               <div className="profile-field">
                 <label htmlFor="profile-email">
                   Email Address <span>*</span>
@@ -364,7 +403,7 @@ function Profile() {
                 </div>
               </div>
 
-              {/* PHONE */}
+              {/* PHONE NUMBER FIELD */}
               <div className="profile-field">
                 <label htmlFor="profile-phone">
                   Phone Number
@@ -384,7 +423,8 @@ function Profile() {
                 </div>
               </div>
 
-              {/* ROLE */}
+              {/* ACCOUNT ROLE FIELD
+                  This field is read-only and cannot be changed from this form. */}
               <div className="profile-field">
                 <label>Account Role</label>
 
@@ -401,7 +441,8 @@ function Profile() {
 
             </div>
 
-            {/* BIO */}
+            {/* BIO FIELD
+                Allows the user to add or update a short personal description. */}
             <div className="profile-field profile-bio">
               <label htmlFor="profile-bio">
                 About Me
@@ -421,7 +462,8 @@ function Profile() {
               </small>
             </div>
 
-            {/* MESSAGE */}
+            {/* MESSAGE SECTION
+                Displays success or error feedback after form submission. */}
             {message && (
               <div
                 className={`profile-message ${messageType}`}
@@ -437,9 +479,11 @@ function Profile() {
               </div>
             )}
 
-            {/* ACTIONS */}
+            {/* FORM ACTIONS
+                Provides cancel and save buttons for profile management. */}
             <div className="profile-form-actions">
 
+              {/* Return to the dashboard without saving changes. */}
               <button
                 type="button"
                 className="profile-cancel-btn"
@@ -448,6 +492,7 @@ function Profile() {
                 Cancel
               </button>
 
+              {/* Submit the form and show a loading state while saving. */}
               <button
                 type="submit"
                 className="profile-save-btn"
